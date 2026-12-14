@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090d18">
+    <title>HAIVAN X MOD- Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <div>
+            <h1>HIVAN X MOD <span>001</span></h1>
+            <p>LICENSE MANAGEMENT SYSTEM</p>
+        </div>
+        <button id="logoutBtn" class="btn danger hidden">LOGOUT</button>
+    </header>
+
+    <!-- ADMIN LOGIN -->
+    <section id="loginSection" class="card login-card">
+        <h2>Admin Login</h2>
+        <p>Login with your authorized Firebase account.</p>
+
+        <form id="loginForm">
+            <label>Email Address</label>
+            <input type="email" id="adminEmail" placeholder="Admin email" required>
+
+            <label>Password</label>
+            <input type="password" id="adminPassword" placeholder="Password" required>
+
+            <button type="submit" class="btn primary full">
+                LOGIN
+            </button>
+        </form>
+
+        <p id="loginMessage" class="message"></p>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="hidden">
+
+        <div class="stats">
+            <div class="stat-card">
+                <p>Total Keys</p>
+                <h2 id="totalKeys">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Active Keys</p>
+                <h2 id="activeKeys">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Banned Keys</p>
+                <h2 id="bannedKeys">0</h2>
+            </div>
+        </div>
+
+        <!-- CREATE KEY -->
+        <div class="card">
+            <h2>Create License Key</h2>
+
+            <form id="createKeyForm">
+
+                <label>Customer Name</label>
+                <input type="text" id="customerName" placeholder="Customer name">
+
+                <label>Key Type</label>
+                <select id="keyMode">
+                    <option value="auto" selected>Automatic (HAIVAN-XXXX-XXXX-XXXX)</option>
+                    <option value="custom">Custom Key</option>
+                </select>
+
+                <div id="customKeyBox" class="hidden">
+                    <label>Custom License Key</label>
+                    <input type="text" id="customKey" maxlength="40" placeholder="e.g. HAIVAN-VIP-2025" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                    <small class="key-hint">6-40 characters: letters, numbers, - and _ . Stored in upper case. Duplicate keys are rejected.</small>
+                </div>
+
+                <label>Key Expiry</label>
+                <select id="expiry">
+                    <option value="1">1 Day</option>
+                    <option value="7">7 Days</option>
+                    <option value="30" selected>30 Days</option>
+                    <option value="90">90 Days</option>
+                    <option value="180">180 Days</option>
+                    <option value="365">1 Year</option>
+                    <option value="0">Never Expire</option>
+                    <option value="custom">Custom Date</option>
+                </select>
+
+                <div id="customDateBox" class="hidden">
+                    <label>Custom Expiry Date</label>
+                    <input type="datetime-local" id="customExpiry">
+                </div>
+
+                <label>Device Limit</label>
+                <select id="deviceLimit">
+                    <option value="1">1 Device</option>
+                    <option value="2">2 Devices</option>
+                    <option value="3">3 Devices</option>
+                    <option value="5">5 Devices</option>
+                    <option value="10">10 Devices</option>
+                    <option value="-1">Unlimited Devices</option>
+                </select>
+
+                <button type="submit" class="btn primary full">
+                    GENERATE LICENSE KEY
+                </button>
+            </form>
+
+            <div id="generatedBox" class="generated-box hidden">
+                <p>Generated License Key</p>
+                <h3 id="generatedKey"></h3>
+                <button id="copyKeyBtn" class="btn">COPY KEY</button>
+            </div>
+
+            <p id="createMessage" class="message"></p>
+        </div>
+
+        <!-- REMOTE UPDATE CONTROL -->
+        <div class="card update-card">
+            <div class="section-header">
+                <h2>REMOTE UPDATE CONTROL</h2>
+                <span id="updateBadge" class="update-badge off">OFF</span>
+            </div>
+            <p>Control the app's startup dialogs live from Firebase (<code>appConfig/updateDialog</code>). Changes are read by the app when it opens, no new APK needed.</p>
+
+            <!-- 1. UPDATE SWITCH -->
+            <div class="update-toggle-row">
+                <div>
+                    <strong>Update Dialog</strong>
+                    <small id="updateStateText">Currently OFF - no update dialog.</small>
+                </div>
+                <label class="switch" for="updateEnabled">
+                    <input type="checkbox" id="updateEnabled">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- 2-4. MESSAGE / BUTTON TITLE / URL (ONE url for button AND redirect) -->
+            <label for="updateMessage">Update Message</label>
+            <textarea id="updateMessage" rows="3" maxlength="500" placeholder="Your current app version has expired. Please update to continue."></textarea>
+
+            <label for="updateButtonTitle">Update Button Title</label>
+            <input type="text" id="updateButtonTitle" maxlength="40" placeholder="UPDATE NOW">
+
+            <label for="updateUrl">Update URL</label>
+            <input type="url" id="updateUrl" maxlength="500" placeholder="https://example.com/update">
+            <small class="key-hint">One URL only: used by the Update button and by Redirect on App Open. Redirect needs https://</small>
+
+            <!-- 5. REDIRECT SWITCH -->
+            <div class="update-toggle-row">
+                <div>
+                    <strong>Redirect on App Open</strong>
+                    <small id="redirectStateText">Currently OFF - no automatic redirect.</small>
+                </div>
+                <label class="switch" for="redirectEnabled">
+                    <input type="checkbox" id="redirectEnabled">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- 6. KEY DIALOG SWITCH -->
+            <div class="update-toggle-row">
+                <div>
+                    <strong>Show Key Dialog</strong>
+                    <small id="keyStateText">Currently ON - the license key dialog is shown.</small>
+                </div>
+                <label class="switch" for="showKeyDialog">
+                    <input type="checkbox" id="showKeyDialog" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div id="updateOutcome" class="outcome-box"></div>
+
+            <details class="behavior">
+                <summary>How the switches work together</summary>
+                <div class="table-container">
+                    <table class="behavior-table">
+                        <thead><tr><th>Update</th><th>Redirect</th><th>Result</th></tr></thead>
+                        <tbody>
+                            <tr><td>OFF</td><td>OFF</td><td>No update dialog, no redirect</td></tr>
+                            <tr><td>OFF</td><td>ON</td><td>No redirect (Update must be ON)</td></tr>
+                            <tr><td>ON</td><td>OFF</td><td>Update dialog only</td></tr>
+                            <tr><td>ON</td><td>ON</td><td>Automatic redirect to the URL</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Show Key Dialog is independent: it only controls whether the license key dialog is displayed. It never grants access and never turns license checking off.</p>
+            </details>
+
+            <!-- 7. SAVE -->
+            <button id="saveUpdateBtn" class="btn primary full" type="button">SAVE SETTINGS</button>
+
+            <p id="updateSaveMessage" class="message"></p>
+            <p id="updateMeta" class="update-meta"></p>
+        </div>
+
+        <!-- KEY LIST -->
+        <div class="card">
+            <div class="section-header">
+                <h2>All License Keys</h2>
+                <button id="refreshBtn" class="btn">REFRESH</button>
+            </div>
+
+            <input type="search" id="searchKey" placeholder="Search license key...">
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>LICENSE KEY</th>
+                            <th>STATUS</th>
+                            <th>EXPIRY</th>
+                            <th>DEVICES</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="keyList">
+                        <tr>
+                            <td colspan="5">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
